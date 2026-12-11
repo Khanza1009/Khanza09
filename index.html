@@ -1,0 +1,956 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Probability Fever</title>
+<meta name="claude:search" content="Game memasak interaktif bergaya Cooking Fever untuk belajar peluang kelas XII SMA: saling lepas, tidak saling lepas, saling bebas, dan bersyarat. Pemain melayani pelanggan restoran dengan menjawab soal pilihan ganda berbatas waktu, mengumpulkan koin dan bintang, membaca materi, lalu mengisi refleksi.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: satu kolom sempit seperti layar game seluler. Restoran dengan kanopi belang, meja pelanggan, koin kuning. Satu tampilan terang yang disengaja. */
+:root{
+  --wall:#BDE8E4; --wall2:#CFF1EE;
+  --card:#FFFFFF; --ink:#12323B; --ink-soft:#4C6A72;
+  --orange:#FF7A1A; --orange-d:#C95500;
+  --red:#E5383B; --red-d:#A8232A;
+  --coin:#FFC400; --coin-d:#C99600; --coin-l:#FFF1B8;
+  --teal:#0E8F8A; --teal-d:#096865; --teal-l:#D5F5F1;
+  --plum:#6A4FD1; --plum-l:#E8E1FF;
+  --ok:#0B7A43; --ok-bg:#D9F6E4; --bad:#A8231B; --bad-bg:#FFE1DD;
+  --wood:#B9763A; --floor:#F2D9B3;
+  --f-d:'Lilita One',ui-rounded,'Trebuchet MS',system-ui,sans-serif;
+  --f-b:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{
+  background-color:var(--wall);
+  background-image:radial-gradient(var(--wall2) 22%,transparent 24%),radial-gradient(var(--wall2) 22%,transparent 24%);
+  background-size:36px 36px;background-position:0 0,18px 18px;
+  color:var(--ink);font-family:var(--f-b);font-size:16px;line-height:1.5;
+  padding-block:1rem 2.5rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+h1,h2,h3{font-family:var(--f-d);font-weight:400;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:.01em}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.app{max-width:720px;margin-inline:auto}
+.screen,.stack{display:flex;flex-direction:column;gap:1rem}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:1rem;box-shadow:0 5px 0 var(--ink)}
+.muted{color:var(--ink-soft)}
+.small{font-size:.875rem}
+.page-title{font-size:2rem;color:var(--orange-d);text-shadow:0 2px 0 #fff}
+.topbar{display:flex;gap:.75rem;align-items:center}
+.topbar .page-title{flex:1;min-width:0}
+
+/* tombol */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border:3px solid var(--ink);border-radius:16px;padding:.65rem 1.3rem;font-family:var(--f-d);font-size:1.2rem;letter-spacing:.02em;background:var(--coin);box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-align:center}
+.btn:hover:not(:disabled){filter:brightness(1.05)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.orange{background:var(--orange);color:#fff}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.white{background:#fff}
+.btn.big{font-size:1.45rem;padding:.8rem 1.4rem;width:100%}
+.btn.sm{font-size:1rem;padding:.35rem .9rem;box-shadow:0 3px 0 var(--ink);border-radius:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:.75rem;flex-wrap:wrap}
+.row>*{flex:1 1 150px}
+
+/* menu */
+.sign{position:relative;margin-top:.2rem;border:3px solid var(--ink);border-radius:8px 8px 22px 22px;background:#fff;box-shadow:0 6px 0 var(--ink);overflow:hidden;text-align:center}
+.awning{height:42px;background:repeating-linear-gradient(90deg,var(--red) 0 34px,#fff 34px 68px);border-bottom:3px solid var(--ink);position:relative}
+.awning::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:repeating-linear-gradient(90deg,var(--red) 0 34px,#fff 34px 68px);clip-path:polygon(0 0,100% 0,100% 40%,95% 100%,90% 40%,85% 100%,80% 40%,75% 100%,70% 40%,65% 100%,60% 40%,55% 100%,50% 40%,45% 100%,40% 40%,35% 100%,30% 40%,25% 100%,20% 40%,15% 100%,10% 40%,5% 100%,0 40%)}
+.sign-body{padding:1.4rem 1rem 1rem;display:flex;flex-direction:column;align-items:center;gap:.4rem}
+.logo{font-family:var(--f-d);font-size:clamp(2.3rem,10vw,3.6rem);line-height:1;color:var(--orange);text-shadow:0 3px 0 var(--ink),2px 3px 0 var(--ink),-2px 3px 0 var(--ink),2px -2px 0 var(--ink),-2px -2px 0 var(--ink),0 -2px 0 var(--ink)}
+.logo small{display:block;font-size:.42em;color:var(--teal);margin-top:.35rem;text-shadow:0 2px 0 var(--ink),1px 2px 0 var(--ink),-1px 2px 0 var(--ink),1px -1px 0 var(--ink),-1px -1px 0 var(--ink)}
+.menu-chef{width:min(44vw,170px);height:auto}
+.menu-btns{display:grid;gap:.9rem;width:100%;max-width:440px;margin-top:.5rem}
+.float{position:absolute;font-size:1.9rem;animation:bob 3s ease-in-out infinite}
+.float.f1{left:5%;top:34%}.float.f2{right:5%;top:30%;animation-delay:.6s}.float.f3{left:9%;top:66%;animation-delay:1.2s}.float.f4{right:9%;top:62%;animation-delay:1.8s}
+.foot{text-align:center;font-weight:800;font-size:.85rem}
+
+/* chef */
+.chef{display:block;overflow:visible}
+.chef-all{animation:bob 2.2s ease-in-out infinite;transform-origin:60px 150px}
+.chef .arm{transform-origin:92px 118px;animation:stir 1.2s ease-in-out infinite}
+.chef .m-happy,.chef .e-happy,.chef .m-sad{display:none}
+.chef[data-mood="happy"] .m-idle,.chef[data-mood="happy"] .e-idle,.chef[data-mood="sad"] .m-idle{display:none}
+.chef[data-mood="happy"] .m-happy,.chef[data-mood="happy"] .e-happy,.chef[data-mood="sad"] .m-sad{display:inline}
+.chef[data-mood="happy"] .chef-all{animation:hop .5s ease-out 2}
+.chef[data-mood="sad"] .chef-all{animation:shake .45s linear 1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes stir{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-16px) rotate(-3deg)}100%{transform:translateY(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* teks materi */
+.topic h2{font-size:1.8rem;margin-bottom:.25rem}
+.topic h3{font-size:1.25rem;margin:1rem 0 .35rem;color:var(--teal-d)}
+.topic p+p{margin-top:.5rem}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tab{flex:1 1 auto;border:3px solid var(--ink);background:#fff;border-radius:12px;padding:.3rem .7rem;font-family:var(--f-d);font-size:1rem}
+.tab[aria-selected="true"]{background:var(--orange);color:#fff}
+.formula{background:var(--coin-l);border:3px dashed var(--coin-d);border-radius:14px;padding:.7rem .9rem;text-align:center;font-weight:800;font-size:1.2rem;margin:.5rem 0;overflow-x:auto}
+.formula small{display:block;font-weight:700;font-size:.85rem;color:var(--ink-soft)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 .2em}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em}
+.illus{display:flex;flex-wrap:wrap;gap:.4rem .7rem;justify-content:center;align-items:center;background:var(--teal-l);border-radius:14px;padding:.7rem;font-size:1.5rem;margin:.5rem 0}
+.illus span.c{background:#fff;border:2px solid var(--ink);border-radius:10px;padding:.1rem .5rem;white-space:nowrap}
+.venn{position:relative;height:130px;max-width:300px;margin:.5rem auto;background:var(--teal-l);border-radius:14px}
+.venn i{position:absolute;top:14px;width:104px;height:104px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.85rem;text-align:center;line-height:1.1}
+.venn .a{background:rgba(255,122,26,.55)}.venn .b{background:rgba(14,143,138,.5)}
+.venn.apart .a{left:12%}.venn.apart .b{right:12%}
+.venn.over .a{left:calc(50% - 88px);padding-right:36px}.venn.over .b{left:calc(50% - 16px);padding-left:36px}
+.venn .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:800;font-size:.8rem;text-align:center;line-height:1.1;z-index:2;background:var(--coin-l);border:2px solid var(--ink);border-radius:8px;padding:0 .3rem}
+details.ex{border:3px solid var(--ink);border-radius:14px;background:#fff;margin-top:.6rem}
+details.ex summary{cursor:pointer;padding:.55rem .9rem;font-weight:800;list-style:none;display:flex;gap:.5rem;align-items:center}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary::before{content:"▸";transition:transform .15s}
+details.ex[open] summary::before{transform:rotate(90deg)}
+details.ex .ans{padding:0 .9rem .8rem}
+.cmp{width:100%;border-collapse:collapse;font-size:.92rem}
+.cmp th,.cmp td{border:2px solid var(--ink);padding:.4rem .5rem;text-align:left;vertical-align:top}
+.cmp th{background:var(--coin)}
+.scroll-x{overflow-x:auto}
+.list{padding-left:1.2rem;margin:.4rem 0}
+.list li{margin:.3rem 0}
+.goal{display:flex;gap:.7rem;align-items:flex-start;padding:.55rem 0;border-bottom:2px dashed #CFE3E1}
+.goal:last-child{border-bottom:0}
+.goal .gi{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:var(--f-d)}
+.note{background:var(--plum-l);border:3px solid var(--ink);border-radius:14px;padding:.7rem .9rem;font-weight:700}
+
+/* level */
+.bar{height:16px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--teal);transition:width .35s}
+.bar.time>i{background:var(--coin);transition:none}
+.bar.time.low>i{background:var(--red)}
+.levels{display:grid;gap:.9rem}
+.lvl{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;text-align:left;width:100%;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:.75rem;box-shadow:0 5px 0 var(--ink)}
+.lvl:disabled{background:#E6EEEE;cursor:not-allowed;box-shadow:0 5px 0 #8AA0A3;border-color:#8AA0A3;color:#5C7479}
+.lvl .ico{font-size:2.3rem;width:3.4rem;height:3.4rem;display:grid;place-items:center;background:var(--coin-l);border-radius:14px}
+.lvl h3{font-size:1.2rem}
+.lvl .meta{font-size:.9rem}
+.stars{display:inline-flex;gap:.1rem;font-size:1.4rem;line-height:1}
+.stars .st{color:#D5E2E2;-webkit-text-stroke:1px var(--ink)}
+.stars .st.on{color:var(--coin)}
+
+/* game */
+.hud{display:flex;flex-direction:column;gap:.5rem}
+.hud-top{display:flex;align-items:center;gap:.5rem}
+.hud-top .name{font-family:var(--f-d);font-size:1.05rem;text-align:center;flex:1;min-width:0}
+.pill{background:#fff;border:3px solid var(--ink);border-radius:999px;padding:.05rem .65rem;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.bump{animation:bump .4s}
+@keyframes bump{50%{transform:scale(1.25);background:var(--coin)}}
+.meter{display:grid;grid-template-columns:6.8rem 1fr 3rem;gap:.5rem;align-items:center;font-weight:800;font-size:.85rem}
+.meter b{text-align:right;font-variant-numeric:tabular-nums}
+.exit-box{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:.7rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.exit-box p{flex:1 1 200px;font-weight:700}
+
+.resto{position:relative;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--wall2);box-shadow:0 5px 0 var(--ink)}
+.kitchen{display:grid;grid-template-columns:84px 1fr;gap:.5rem;align-items:end;padding:.5rem .7rem 0;border-bottom:12px solid var(--wood);background:linear-gradient(var(--teal-l),var(--teal-l))}
+.kitchen .chef{width:84px;height:auto;margin-bottom:6px}
+.shelf{display:flex;flex-wrap:wrap;gap:.2rem .5rem;justify-content:center;font-size:1.5rem;padding-bottom:.4rem}
+.pass{position:absolute;left:0;top:0;font-size:2rem;pointer-events:none;z-index:6}
+.dining{display:grid;grid-template-columns:repeat(5,1fr);gap:.3rem;padding:.7rem .5rem .6rem;background:repeating-linear-gradient(90deg,var(--floor) 0 28px,#EBCB9C 28px 56px)}
+.seat{display:flex;flex-direction:column;align-items:center;gap:.05rem;border-radius:12px;padding:.15rem 0;position:relative;transition:background .2s}
+.seat .tag{font-size:.65rem;font-weight:800;color:var(--ink-soft);height:1em;line-height:1}
+.seat .cust{font-size:2rem;line-height:1.1}
+.seat .tbl{position:relative;width:100%;max-width:62px;height:30px;background:var(--wood);border:3px solid var(--ink);border-radius:10px;margin-top:.1rem}
+.seat .dish{position:absolute;left:50%;top:-1.35rem;transform:translateX(-50%);font-size:1.5rem;line-height:1}
+.seat.now{background:rgba(255,255,255,.7);outline:3px solid var(--orange);outline-offset:0}
+.seat.now .cust{animation:bob 1.6s ease-in-out infinite}
+.seat.done .cust{animation:hop .5s ease-out 2}
+.seat.gone{opacity:.6}
+.seat.gone .cust{animation:shake .45s linear 1}
+.seat.wait{opacity:.75}
+.burst{position:absolute;font-size:1.5rem;pointer-events:none;animation:rise 1.1s ease-out forwards;z-index:7}
+@keyframes rise{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-80px) scale(1.2);opacity:0}}
+.pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:translateX(-50%) scale(0)}to{transform:translateX(-50%) scale(1)}}
+
+.ticket{background:#fff;border:3px solid var(--ink);border-radius:8px 8px 20px 20px;overflow:hidden;box-shadow:0 5px 0 var(--ink)}
+.ticket .th{background:var(--red);color:#fff;font-family:var(--f-d);padding:.35rem 1rem;display:flex;justify-content:space-between;gap:.5rem}
+.ticket .tb{padding:.9rem 1rem 1rem;font-size:1.08rem;font-weight:700;border-top:3px dashed var(--ink)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.opt{display:flex;align-items:center;gap:.6rem;text-align:left;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:.6rem .7rem;box-shadow:0 4px 0 var(--ink);font-weight:800;font-size:1.08rem;min-width:0;transition:transform .08s,box-shadow .08s}
+.opt:not(:disabled):hover{background:var(--coin-l)}
+.opt:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.opt .let{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font-family:var(--f-d);font-size:1.05rem}
+.opt .txt{min-width:0;overflow-wrap:anywhere}
+.opt:disabled{cursor:default}
+.opt.correct{background:var(--ok-bg);border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.opt.correct .let{background:var(--ok)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);box-shadow:0 4px 0 var(--bad)}
+.opt.wrong .let{background:var(--bad)}
+.opt.dim{opacity:.55}
+.hintbox{background:var(--plum-l);border:3px solid var(--ink);border-radius:14px;padding:.6rem .8rem;font-weight:700}
+.fb{border:3px solid var(--ink);border-radius:18px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.6rem}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)}
+.fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fb h3{font-size:1.4rem}
+.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+
+/* briefing, hasil */
+.brief{text-align:center;display:flex;flex-direction:column;align-items:center;gap:.7rem}
+.brief .big-ico{font-size:3.6rem;line-height:1}
+.brief .tip{width:100%}
+.res-stars .stars{font-size:3rem;gap:.3rem}
+.qlog{display:flex;gap:.4rem;justify-content:center;flex-wrap:wrap}
+.qlog span{width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;font-weight:800;border:3px solid var(--ink);background:#fff}
+.qlog .y{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.qlog .n{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:.7rem;width:100%}
+.stat{background:var(--coin-l);border:3px solid var(--ink);border-radius:14px;padding:.5rem;text-align:center}
+.stat b{display:block;font-family:var(--f-d);font-weight:400;font-size:1.8rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:.85rem;font-weight:800}
+.rank{font-family:var(--f-d);font-size:2rem;color:var(--orange)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem}
+.badge{display:flex;gap:.6rem;align-items:center;border:3px solid var(--ink);border-radius:14px;padding:.5rem .7rem;background:var(--plum-l)}
+.badge .bi{font-size:1.8rem}
+.badge.off{background:#EAF0F0;border-color:#8AA0A3;color:#5C7479}
+.badge.off .bi{filter:grayscale(1);opacity:.55}
+.badge b{display:block;line-height:1.2}
+.badge span{font-size:.8rem;font-weight:700}
+.lvbar{display:grid;grid-template-columns:8.5rem 1fr 3.2rem;gap:.5rem;align-items:center;font-weight:800;font-size:.9rem;margin:.3rem 0}
+.lvbar b{text-align:right;font-variant-numeric:tabular-nums}
+
+/* refleksi */
+.q-ref{display:flex;flex-direction:column;gap:.6rem}
+.q-ref h3{font-size:1.2rem}
+textarea{display:block;width:100%;min-height:8.5rem;border:3px solid var(--ink);border-radius:14px;padding:.7rem .9rem;font:inherit;font-weight:600;line-height:1.5;resize:vertical;background:var(--coin-l);color:var(--ink);box-shadow:inset 0 3px 0 rgba(0,0,0,.08)}
+textarea::placeholder{color:var(--ink-soft);opacity:.85}
+textarea:focus{background:#fff}
+
+@media (max-width:520px){
+  .opts{grid-template-columns:1fr}
+  .meter{grid-template-columns:6.4rem 1fr 2.6rem}
+  .lvbar{grid-template-columns:6.4rem 1fr 3rem}
+  .seat .cust{font-size:1.7rem}
+  .kitchen{grid-template-columns:72px 1fr}.kitchen .chef{width:72px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
+<div class="app">
+
+<!-- ===== MENU ===== -->
+<section class="screen" id="s-menu">
+  <div class="sign">
+    <div class="awning" aria-hidden="true"></div>
+    <span class="float f1" aria-hidden="true">🍔</span><span class="float f2" aria-hidden="true">☕</span>
+    <span class="float f3" aria-hidden="true">🍕</span><span class="float f4" aria-hidden="true">🧁</span>
+    <div class="sign-body">
+      <h1 class="logo">Probability<br>Fever<small>Cooking Challenge</small></h1>
+      <div class="menu-chef chef-slot"></div>
+      <div class="menu-btns">
+        <button class="btn orange big" data-go="start">▶ Mulai Bermain</button>
+        <button class="btn big" data-go="tujuan">🎯 Tujuan Pembelajaran</button>
+        <button class="btn big" data-go="materi">📖 Materi</button>
+        <button class="btn white big" data-go="reflect">📝 Refleksi</button>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Matematika peluang untuk kelas XII SMA</p>
+</section>
+
+<!-- ===== TUJUAN ===== -->
+<section class="screen" id="s-tujuan" hidden>
+  <div class="topbar">
+    <button class="btn sm white" data-go="menu" style="flex:none">← Menu</button>
+    <h2 class="page-title">Tujuan Pembelajaran</h2>
+  </div>
+  <div class="card">
+    <p style="font-weight:800;margin-bottom:.4rem">Setelah menyelesaikan game ini, kamu diharapkan mampu:</p>
+    <div class="goal"><span class="gi">1</span><p>Memahami konsep <b>peluang saling lepas</b>.</p></div>
+    <div class="goal"><span class="gi">2</span><p>Memahami konsep <b>peluang tidak saling lepas</b>.</p></div>
+    <div class="goal"><span class="gi">3</span><p>Memahami konsep <b>peluang saling bebas</b>.</p></div>
+    <div class="goal"><span class="gi">4</span><p>Memahami konsep <b>peluang bersyarat</b>.</p></div>
+    <div class="goal"><span class="gi">5</span><p><b>Membedakan</b> keempat jenis peluang tersebut.</p></div>
+    <div class="goal"><span class="gi">6</span><p><b>Menyelesaikan soal</b> perhitungan peluang dalam kehidupan sehari-hari.</p></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-bottom:.4rem">Cara bermain</h3>
+    <ul class="list">
+      <li>Ada <b>4 level</b>, tiap level berisi 5 pelanggan. Tiap pelanggan membawa pesanan dan satu soal peluang.</li>
+      <li>Jawab soal A, B, C, atau D <b>sebelum kesabaran pelanggan habis</b> (bar waktu).</li>
+      <li>Jawaban benar: pesanan disajikan, pelanggan puas, kamu mendapat <b>koin 🪙 dan bintang ⭐</b>.</li>
+      <li>Jawaban salah: pelanggan pergi, tapi kamu mendapat penjelasan jawaban yang benar.</li>
+      <li>Tombol <b>💡 Petunjuk</b> membantu memahami soal. Memakainya mengurangi 5 koin dari pesanan itu.</li>
+      <li>Setelah 4 level selesai, isi <b>refleksi</b> untuk melihat hasil akhir.</li>
+    </ul>
+  </div>
+  <button class="btn orange big" id="tujuan-go" data-go="levels">▶ Masuk ke Restoran</button>
+</section>
+
+<!-- ===== MATERI ===== -->
+<section class="screen" id="s-materi" hidden>
+  <div class="topbar">
+    <button class="btn sm white" data-go="menu" style="flex:none">← Menu</button>
+    <h2 class="page-title">Buku Resep Materi</h2>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Pilih materi">
+    <button class="tab" role="tab" id="tab-lepas" data-tab="lepas" aria-selected="true">Saling Lepas</button>
+    <button class="tab" role="tab" id="tab-tidak" data-tab="tidak" aria-selected="false">Tidak Saling Lepas</button>
+    <button class="tab" role="tab" id="tab-bebas" data-tab="bebas" aria-selected="false">Saling Bebas</button>
+    <button class="tab" role="tab" id="tab-syarat" data-tab="syarat" aria-selected="false">Bersyarat</button>
+    <button class="tab" role="tab" id="tab-beda" data-tab="beda" aria-selected="false">Bedanya?</button>
+  </div>
+
+  <div class="card topic" id="p-lepas" role="tabpanel" aria-labelledby="tab-lepas">
+    <h2>🥧 Peluang Saling Lepas</h2>
+    <p>Dua kejadian <b>saling lepas</b> adalah kejadian yang <b>tidak mungkin terjadi bersamaan</b>. Satu kue yang diambil tidak mungkin sekaligus kue cokelat dan kue keju.</p>
+    <div class="venn apart" role="img" aria-label="Dua lingkaran terpisah"><i class="a">Cokelat</i><i class="b">Keju</i></div>
+    <div class="formula">P(A ∪ B) = P(A) + P(B)<small>Karena P(A ∩ B) = 0. Dibaca: peluang A atau B.</small></div>
+    <details class="ex" open><summary>Contoh: Kartu hati atau sekop</summary><div class="ans">
+      <p>Dari 52 kartu remi, diambil satu kartu. Berapa peluang mendapat kartu hati atau sekop?</p>
+      <p>Hati dan sekop tidak mungkin terjadi bersamaan. P(hati) = 13/52 dan P(sekop) = 13/52.</p>
+      <p>P(hati ∪ sekop) = 13/52 + 13/52 = 26/52 = <b>1/2</b>.</p></div></details>
+    <details class="ex"><summary>Contoh: Dumpling di piring</summary><div class="ans">
+      <p>Piring berisi 10 dumpling: 4 ayam, 3 udang, 3 sayur. Peluang terambil ayam atau udang = 4/10 + 3/10 = <b>7/10</b>.</p></div></details>
+  </div>
+
+  <div class="card topic" id="p-tidak" role="tabpanel" aria-labelledby="tab-tidak" hidden>
+    <h2>🌶️ Peluang Tidak Saling Lepas</h2>
+    <p>Dua kejadian <b>tidak saling lepas</b> adalah kejadian yang <b>dapat terjadi bersamaan</b>. Seorang pelanggan boleh menyukai makanan pedas <i>dan</i> manis sekaligus.</p>
+    <div class="venn over" role="img" aria-label="Dua lingkaran beririsan"><i class="a">Pedas</i><i class="b">Manis</i><span class="mid">keduanya</span></div>
+    <div class="formula">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)<small>Irisan dikurangi supaya tidak terhitung dua kali.</small></div>
+    <details class="ex" open><summary>Contoh: Selera pelanggan</summary><div class="ans">
+      <p>Dari 30 pelanggan, 18 suka pedas, 15 suka manis, dan 8 suka keduanya. Peluang memilih pelanggan yang suka pedas atau manis?</p>
+      <p>P(pedas ∪ manis) = 18/30 + 15/30 − 8/30 = 25/30 = <b>5/6</b>.</p></div></details>
+    <details class="ex"><summary>Contoh: Nomor antrean</summary><div class="ans">
+      <p>Nomor antrean 1 sampai 10. Peluang nomor genap atau lebih dari 7: genap = 5, lebih dari 7 = 3 (8, 9, 10), keduanya = 2 (8, 10).</p>
+      <p>P = 5/10 + 3/10 − 2/10 = <b>6/10 = 3/5</b>.</p></div></details>
+  </div>
+
+  <div class="card topic" id="p-bebas" role="tabpanel" aria-labelledby="tab-bebas" hidden>
+    <h2>🎲 Peluang Saling Bebas</h2>
+    <p>Dua kejadian <b>saling bebas</b> jika terjadinya satu kejadian <b>tidak mengubah peluang</b> kejadian lainnya. Hasil lemparan koin tidak memengaruhi hasil lemparan dadu.</p>
+    <div class="illus"><span class="c">🪙 Koin</span><span>+</span><span class="c">🎲 Dadu</span><span>= tidak saling memengaruhi</span></div>
+    <div class="formula">P(A ∩ B) = P(A) × P(B)<small>Dibaca: peluang A dan B terjadi bersamaan.</small></div>
+    <details class="ex" open><summary>Contoh: Koin dan dadu</summary><div class="ans">
+      <p>Koin dan dadu dilempar bersamaan. Peluang koin menunjukkan angka dan dadu menunjukkan mata 3?</p>
+      <p>P = 1/2 × 1/6 = <b>1/12</b>.</p></div></details>
+    <details class="ex"><summary>Contoh: Dua mesin</summary><div class="ans">
+      <p>Mesin kopi menyala dengan peluang 0,9 dan mesin jus dengan peluang 0,8, saling bebas. Peluang keduanya menyala = 0,9 × 0,8 = <b>0,72</b>.</p></div></details>
+  </div>
+
+  <div class="card topic" id="p-syarat" role="tabpanel" aria-labelledby="tab-syarat" hidden>
+    <h2>☕ Peluang Bersyarat</h2>
+    <p>Peluang <b>bersyarat</b> adalah peluang suatu kejadian setelah kejadian lain <b>sudah diketahui terjadi</b>. Ruang sampelnya mengecil menjadi kejadian syarat saja.</p>
+    <div class="venn over" role="img" aria-label="Dua lingkaran beririsan"><i class="a">Makanan</i><i class="b">Kopi</i><span class="mid">makanan dan kopi</span></div>
+    <div class="formula">P(A|B) = <span class="frac"><span>P(A ∩ B)</span><span>P(B)</span></span><small>Dibaca: peluang A jika B sudah terjadi. Syarat: P(B) &gt; 0.</small></div>
+    <details class="ex" open><summary>Contoh: Kopi setelah makanan</summary><div class="ans">
+      <p>Dari 20 pelanggan, 12 memesan makanan dan 8 memesan makanan sekaligus kopi. Jika seorang pelanggan sudah memesan makanan, peluang ia memesan kopi?</p>
+      <p>P(kopi | makanan) = P(makanan ∩ kopi) / P(makanan) = (8/20) / (12/20) = <b>2/3</b>.</p></div></details>
+    <details class="ex"><summary>Contoh: Mengambil dua kue</summary><div class="ans">
+      <p>Kotak berisi 5 kue cokelat dan 3 kue keju. Dua kue diambil berurutan tanpa pengembalian. Jika kue pertama cokelat, peluang kue kedua cokelat = 4/7 (sisa 7 kue, 4 cokelat).</p></div></details>
+  </div>
+
+  <div class="card topic" id="p-beda" role="tabpanel" aria-labelledby="tab-beda" hidden>
+    <h2>⚖️ Membedakan Keempatnya</h2>
+    <div class="scroll-x"><table class="cmp">
+      <thead><tr><th>Jenis</th><th>Ciri</th><th>Rumus</th></tr></thead>
+      <tbody>
+        <tr><td>Saling lepas</td><td>Tidak bisa terjadi bersamaan. Kata kunci: "atau".</td><td>P(A) + P(B)</td></tr>
+        <tr><td>Tidak saling lepas</td><td>Bisa terjadi bersamaan, ada irisan. Kata kunci: "atau", ada yang "keduanya".</td><td>P(A) + P(B) − P(A ∩ B)</td></tr>
+        <tr><td>Saling bebas</td><td>Satu kejadian tidak memengaruhi yang lain. Kata kunci: "dan", "bersamaan".</td><td>P(A) × P(B)</td></tr>
+        <tr><td>Bersyarat</td><td>Satu kejadian sudah diketahui terjadi. Kata kunci: "jika", "dengan syarat", "diketahui".</td><td>P(A ∩ B) / P(B)</td></tr>
+      </tbody></table></div>
+    <h3>Tes cepat dari koki</h3>
+    <ol class="list">
+      <li>Ada kata <b>"jika / dengan syarat / sudah"</b>? Pakai <b>bersyarat</b>.</li>
+      <li>Kata <b>"dan / keduanya"</b> untuk kejadian yang tidak memengaruhi? Pakai <b>saling bebas</b>.</li>
+      <li>Kata <b>"atau"</b>: apakah ada yang mengalami keduanya? Ya: <b>tidak saling lepas</b>. Tidak: <b>saling lepas</b>.</li>
+    </ol>
+  </div>
+  <button class="btn orange big" data-go="start">▶ Siap Melayani Pelanggan!</button>
+</section>
+
+<!-- ===== PILIH LEVEL ===== -->
+<section class="screen" id="s-levels" hidden>
+  <div class="topbar">
+    <button class="btn sm white" data-go="menu" style="flex:none">← Menu</button>
+    <h2 class="page-title">Pilih Dapur</h2>
+  </div>
+  <div class="card">
+    <div class="meter" style="grid-template-columns:7rem 1fr 3.4rem"><span>Progres level</span><div class="bar"><i id="lv-prog" style="width:0"></i></div><b id="lv-prog-t">0/4</b></div>
+    <p class="small muted" style="margin-top:.4rem">Koin: <b id="lv-coins">0</b> 🪙 · Bintang: <b id="lv-stars">0</b> ⭐ · Skor: <b id="lv-score">0</b></p>
+  </div>
+  <div class="levels" id="levels"></div>
+  <button class="btn teal big" id="btn-to-reflect" data-go="reflect">📝 Isi Refleksi</button>
+  <p class="small muted" id="reflect-hint" style="text-align:center" hidden>Selesaikan keempat level dulu untuk membuka refleksi.</p>
+</section>
+
+<!-- ===== BRIEFING ===== -->
+<section class="screen" id="s-brief" hidden>
+  <div class="card brief">
+    <div class="big-ico" id="br-ico">🥧</div>
+    <h2 id="br-title"></h2>
+    <p class="muted" id="br-cust"></p>
+    <div class="note tip" id="br-tip"></div>
+    <p class="small muted" id="br-info"></p>
+    <button class="btn orange big" id="br-start">🔥 Buka Restoran</button>
+    <div class="row" style="width:100%">
+      <button class="btn sm white" data-go="materi">📖 Baca Materi</button>
+      <button class="btn sm white" data-go="levels">← Pilih Level</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GAME ===== -->
+<section class="screen" id="s-game" hidden>
+  <div class="hud">
+    <div class="hud-top">
+      <button class="btn sm white" id="btn-exit" style="flex:none">✕</button>
+      <div class="name" id="g-name"></div>
+      <span class="pill" id="g-coins" aria-label="Koin">🪙 0</span>
+      <span class="pill" id="g-stars" aria-label="Bintang">⭐ 0</span>
+    </div>
+    <div class="exit-box" id="exit-box" hidden>
+      <p>Keluar dari level ini? Progres level ini akan hilang.</p>
+      <button class="btn sm orange" id="exit-yes">Ya, keluar</button>
+      <button class="btn sm white" id="exit-no">Lanjut melayani</button>
+    </div>
+    <div class="meter"><span id="g-qlabel">Pelanggan 1/5</span><div class="bar" role="progressbar" aria-label="Progres pelanggan" aria-valuemin="0" aria-valuemax="5" id="g-pbar"><i id="g-prog" style="width:0"></i></div><b id="g-pct">0%</b></div>
+    <div class="meter"><span>Kesabaran</span><div class="bar time" id="g-tbar"><i id="g-time" style="width:100%"></i></div><b id="g-sec">40</b></div>
+  </div>
+
+  <div class="resto" id="resto">
+    <div class="kitchen"><div class="chef-slot"></div><div class="shelf" aria-hidden="true">🥬 🍅 🧀 🥩 🍞 🥚 ☕ 🥛</div></div>
+    <div class="dining" id="dining"></div>
+  </div>
+
+  <div class="ticket">
+    <div class="th"><span id="g-order">PESANAN #1</span><span id="g-dish">🍕 Pizza</span></div>
+    <div class="tb" id="g-q"></div>
+  </div>
+  <div class="opts" id="opts"></div>
+  <button class="btn sm white" id="btn-hint" style="align-self:flex-start">💡 Petunjuk</button>
+  <div class="hintbox" id="hintbox" hidden></div>
+  <div class="fb" id="fb" hidden role="status" aria-live="polite">
+    <h3 id="fb-title"></h3>
+    <p id="fb-text"></p>
+    <button class="btn orange" id="fb-next">Lanjut ▶</button>
+  </div>
+</section>
+
+<!-- ===== HASIL LEVEL ===== -->
+<section class="screen" id="s-lvres" hidden>
+  <div class="card brief">
+    <div class="big-ico" id="lr-ico">🥧</div>
+    <h2 id="lr-title"></h2>
+    <div class="res-stars" id="lr-stars" aria-live="polite"></div>
+    <p id="lr-msg" class="muted"></p>
+    <div class="stat-grid">
+      <div class="stat"><b id="lr-correct">0/5</b><span>Pelanggan puas</span></div>
+      <div class="stat"><b id="lr-coins">0</b><span>Koin 🪙</span></div>
+      <div class="stat"><b id="lr-score">0</b><span>Skor level</span></div>
+    </div>
+    <div class="qlog" id="lr-log" aria-label="Rekap jawaban"></div>
+    <div class="row" style="width:100%">
+      <button class="btn white" id="lr-retry">↻ Ulangi Level</button>
+      <button class="btn orange" id="lr-next">Lanjut ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REFLEKSI ===== -->
+<section class="screen" id="s-reflect" hidden>
+  <div class="topbar">
+    <button class="btn sm white" data-go="menu" style="flex:none">← Menu</button>
+    <h2 class="page-title">Refleksi Belajarku</h2>
+  </div>
+  <div class="card brief" id="rf-locked" hidden>
+    <div class="big-ico">🔒</div>
+    <h2>Refleksi belum dibuka</h2>
+    <p class="muted">Selesaikan dulu keempat level (<b id="rf-done">0</b> dari 4 selesai), lalu kembali ke sini untuk menulis refleksimu.</p>
+    <button class="btn orange big" data-go="start">▶ Lanjut Bermain</button>
+  </div>
+  <div class="stack" id="rf-open" hidden>
+    <p class="note">Jawab kelima pertanyaan ini dengan kata-katamu sendiri. Tidak ada jawaban benar atau salah, tulis sejujurnya sesuai pemahamanmu.</p>
+    <form class="stack" id="rf-form" autocomplete="off" novalidate>
+      <div class="card q-ref"><h3>1. Apa perbedaan peluang saling lepas dan tidak saling lepas?</h3>
+        <label for="rf1" class="small muted">Jelaskan dengan kata-katamu sendiri dan beri contoh dari restoran atau kehidupan sehari-hari.</label>
+        <textarea id="rf1" required placeholder="Tulis jawabanmu di sini…"></textarea></div>
+      <div class="card q-ref"><h3>2. Mengapa peluang saling bebas tidak saling memengaruhi?</h3>
+        <label for="rf2" class="small muted">Jelaskan alasannya, lalu sebutkan satu contoh dua kejadian yang saling bebas.</label>
+        <textarea id="rf2" required placeholder="Tulis jawabanmu di sini…"></textarea></div>
+      <div class="card q-ref"><h3>3. Kapan kita menggunakan peluang bersyarat?</h3>
+        <label for="rf3" class="small muted">Sebutkan ciri soal yang menandakan peluang bersyarat dan beri satu contoh situasinya.</label>
+        <textarea id="rf3" required placeholder="Tulis jawabanmu di sini…"></textarea></div>
+      <div class="card q-ref"><h3>4. Materi peluang mana yang paling mudah dan paling sulit kamu pahami?</h3>
+        <label for="rf4" class="small muted">Sebutkan masing-masing satu materi beserta alasanmu.</label>
+        <textarea id="rf4" required placeholder="Tulis jawabanmu di sini…"></textarea></div>
+      <div class="card q-ref"><h3>5. Apa manfaat mempelajari peluang dalam kehidupan sehari-hari?</h3>
+        <label for="rf5" class="small muted">Berikan contoh nyata yang pernah atau mungkin kamu temui.</label>
+        <textarea id="rf5" required placeholder="Tulis jawabanmu di sini…"></textarea></div>
+      <p class="small" id="rf-err" role="alert" style="color:var(--bad);font-weight:800" hidden>Semua pertanyaan harus diisi sebelum melihat hasil akhir.</p>
+      <button class="btn orange big" type="submit">🏆 Lihat Hasil Akhir</button>
+      <button class="btn white" type="button" data-go="levels">← Kembali ke Level</button>
+    </form>
+  </div>
+</section>
+
+<!-- ===== HASIL AKHIR ===== -->
+<section class="screen" id="s-final" hidden>
+  <div class="card brief">
+    <div class="menu-chef chef-slot" style="width:120px"></div>
+    <p class="muted" style="font-weight:800">Pangkat restoranmu</p>
+    <div class="rank" id="fn-rank"></div>
+    <div class="res-stars"><span id="fn-stars"></span></div>
+    <p id="fn-msg" style="font-weight:800"></p>
+    <div class="stat-grid">
+      <div class="stat"><b id="fn-score">0</b><span>Total skor</span></div>
+      <div class="stat"><b id="fn-coins">0</b><span>Koin 🪙</span></div>
+      <div class="stat"><b id="fn-starn">0</b><span>Bintang ⭐</span></div>
+      <div class="stat"><b id="fn-correct">0/20</b><span>Pelanggan puas</span></div>
+    </div>
+  </div>
+  <div class="card"><h3 style="margin-bottom:.4rem">Hasil tiap level</h3><div id="fn-levels"></div></div>
+  <div class="card"><h3 style="margin-bottom:.5rem">Pencapaian</h3><div class="badges" id="fn-badges"></div></div>
+  <div class="card"><h3 style="margin-bottom:.4rem">Refleksimu</h3><div id="fn-ref" class="small"></div></div>
+  <div class="row">
+    <button class="btn orange" id="fn-again">↻ Main dari Awal</button>
+    <button class="btn" data-go="materi">📖 Baca Materi</button>
+    <button class="btn white" data-go="menu">🏠 Menu Utama</button>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Data soal (o = pilihan, a = indeks jawaban benar) ---------- */
+var LEVELS=[
+ {name:"Dapur Saling Lepas",topic:"Peluang Saling Lepas",icon:"🥧",base:35,customer:"Kafe Pagi baru buka. Pelanggan pertama sudah antre!",
+  tip:"Kejadian yang tidak bisa terjadi bersamaan. Jumlahkan peluangnya: P(A ∪ B) = P(A) + P(B).",
+  dishes:["🥟 Dumpling","🍕 Pizza","🍎 Salad Buah","☕ Kopi","🍲 Sup"],
+  qs:[
+   {q:"Sepiring dumpling berisi 12 buah: 5 isi ayam, 4 isi udang, dan 3 isi sayur. Satu dumpling diambil acak. Berapa peluang terambil dumpling isi ayam atau udang?",
+    o:["5/12","3/4","1/3","7/12"],a:1,h:"Ayam dan udang tidak mungkin terjadi bersamaan, jadi saling lepas. Jumlahkan banyaknya, lalu bagi 12.",
+    e:"Ayam dan udang saling lepas. P = 5/12 + 4/12 = 9/12 = 3/4."},
+   {q:"Koki melempar dadu untuk memilih menu. Mata 1 atau 2 berarti pizza, mata 5 atau 6 berarti pasta. Berapa peluang menu yang keluar pizza atau pasta?",
+    o:["1/3","1/2","2/3","5/6"],a:2,h:"Mata dadu pizza dan pasta tidak tumpang tindih. P(pizza) = 2/6 dan P(pasta) = 2/6.",
+    e:"P(pizza) = 2/6, P(pasta) = 2/6, saling lepas. P = 2/6 + 2/6 = 4/6 = 2/3."},
+   {q:"Keranjang berisi 20 buah: 6 apel, 5 jeruk, 4 mangga, dan 5 pisang. Satu buah diambil acak untuk salad. Berapa peluang terambil apel, mangga, atau pisang?",
+    o:["1/4","1/2","3/4","4/5"],a:2,h:"Ketiga jenis buah itu saling lepas. Jumlahkan 6 + 4 + 5, lalu bagi 20. Atau pakai 1 dikurangi peluang jeruk.",
+    e:"Buah yang diminta: 6 + 4 + 5 = 15. P = 15/20 = 3/4. Cara lain: 1 − P(jeruk) = 1 − 5/20 = 3/4."},
+   {q:"Dari kebiasaan pelanggan, peluang memesan kopi adalah 0,35 dan peluang memesan teh adalah 0,25. Tidak ada yang memesan keduanya. Berapa peluang pelanggan tidak memesan kopi maupun teh?",
+    o:["0,10","0,40","0,50","0,60"],a:1,h:"Kopi dan teh saling lepas. Hitung dulu peluang kopi atau teh, lalu cari komplemennya.",
+    e:"P(kopi atau teh) = 0,35 + 0,25 = 0,60. Peluang tidak memesan keduanya = 1 − 0,60 = 0,40."},
+   {q:"Pesanan sup dan salad saling lepas. Peluang pelanggan memesan sup adalah 1/5, sedangkan peluang memesan sup atau salad adalah 7/10. Berapa peluang pelanggan memesan salad?",
+    o:["3/10","1/2","9/10","7/50"],a:1,h:"Gunakan P(sup ∪ salad) = P(sup) + P(salad), lalu cari P(salad).",
+    e:"7/10 = 1/5 + P(salad), sehingga P(salad) = 7/10 − 2/10 = 5/10 = 1/2."}
+  ]},
+ {name:"Dapur Tidak Saling Lepas",topic:"Peluang Tidak Saling Lepas",icon:"🌶️",base:45,customer:"Jam makan siang! Pelanggan mulai punya selera ganda.",
+  tip:"Kejadian yang bisa terjadi bersamaan. Kurangi irisannya: P(A ∪ B) = P(A) + P(B) − P(A ∩ B).",
+  dishes:["🍛 Nasi Pedas","🍰 Kue Manis","🍔 Burger","🍜 Mie Goreng","🍧 Es Campur"],
+  qs:[
+   {q:"Dari 30 pelanggan, 18 suka makanan pedas, 15 suka makanan manis, dan 8 suka keduanya. Satu pelanggan dipilih acak. Berapa peluang ia suka pedas atau manis?",
+    o:["4/5","11/15","5/6","1/6"],a:2,h:"Ada pelanggan yang suka keduanya, jadi tidak saling lepas. Kurangi irisan 8 supaya tidak terhitung dua kali.",
+    e:"P = 18/30 + 15/30 − 8/30 = 25/30 = 5/6."},
+   {q:"Nomor antrean pelanggan adalah 1 sampai 20. Satu nomor dipanggil acak. Berapa peluang nomor yang dipanggil kelipatan 2 atau kelipatan 5?",
+    o:["7/10","3/5","1/2","4/5"],a:1,h:"Kelipatan 2 ada 10, kelipatan 5 ada 4. Bilangan 10 dan 20 kelipatan keduanya, jadi terhitung dua kali.",
+    e:"Kelipatan 2: 10 nomor, kelipatan 5: 4 nomor, kelipatan keduanya (10 dan 20): 2 nomor. P = (10 + 4 − 2)/20 = 12/20 = 3/5."},
+   {q:"Kafe mengadakan undian dengan satu set 52 kartu remi. Satu kartu diambil acak. Berapa peluang terambil kartu hati atau kartu King?",
+    o:["3/13","1/4","4/13","17/52"],a:2,h:"Ada satu kartu yang sekaligus hati dan King, yaitu King hati. Kurangi irisannya.",
+    e:"P(hati) = 13/52, P(King) = 4/52, P(hati dan King) = 1/52. P = (13 + 4 − 1)/52 = 16/52 = 4/13."},
+   {q:"Dari 40 siswa yang berkunjung, 25 memesan nasi goreng, 18 memesan mie, dan 6 memesan keduanya. Satu siswa dipilih acak. Berapa peluang siswa itu tidak memesan nasi goreng maupun mie?",
+    o:["3/40","1/8","9/40","37/40"],a:0,h:"Cari dulu banyak siswa yang memesan salah satu atau keduanya (jangan hitung irisan dua kali), lalu cari sisanya.",
+    e:"Banyak yang memesan nasi goreng atau mie = 25 + 18 − 6 = 37. Yang tidak memesan keduanya = 40 − 37 = 3. P = 3/40."},
+   {q:"Peluang pelanggan memesan burger adalah 0,5 dan peluang memesan kentang adalah 0,4. Peluang memesan burger atau kentang adalah 0,7. Berapa peluang pelanggan memesan burger dan kentang sekaligus?",
+    o:["0,1","0,2","0,3","0,9"],a:1,h:"Susun ulang rumus P(A ∪ B) = P(A) + P(B) − P(A ∩ B) untuk mencari P(A ∩ B).",
+    e:"0,7 = 0,5 + 0,4 − P(A ∩ B), maka P(A ∩ B) = 0,9 − 0,7 = 0,2."}
+  ]},
+ {name:"Dapur Saling Bebas",topic:"Peluang Saling Bebas",icon:"🎲",base:45,customer:"Malam akhir pekan. Mesin dan pesanan datang bersamaan!",
+  tip:"Kejadian yang tidak saling memengaruhi. Kalikan peluangnya: P(A ∩ B) = P(A) × P(B).",
+  dishes:["🍟 Kentang Goreng","🥤 Jus","🍩 Donat","🍝 Pasta","🥗 Salad"],
+  qs:[
+   {q:"Untuk menentukan hadiah, kasir melempar sebuah koin dan sebuah dadu bersamaan. Berapa peluang koin menunjukkan angka dan dadu menunjukkan mata 6?",
+    o:["1/12","1/8","1/6","2/3"],a:0,h:"Hasil koin tidak memengaruhi hasil dadu, jadi saling bebas. Kalikan kedua peluangnya.",
+    e:"P(angka) = 1/2 dan P(mata 6) = 1/6. P = 1/2 × 1/6 = 1/12."},
+   {q:"Mesin kopi menyala dengan peluang 0,9 dan mesin jus menyala dengan peluang 0,8. Kedua mesin bekerja saling bebas. Berapa peluang keduanya menyala?",
+    o:["0,17","0,72","0,85","0,98"],a:1,h:"Dua mesin bekerja sendiri-sendiri, jadi saling bebas. Gunakan perkalian.",
+    e:"P = 0,9 × 0,8 = 0,72."},
+   {q:"Dua pelanggan memesan secara saling bebas. Peluang pelanggan pertama memesan jus adalah 1/3 dan peluang pelanggan kedua memesan jus adalah 1/4. Berapa peluang tidak ada satu pun yang memesan jus?",
+    o:["1/12","5/12","7/12","1/2"],a:3,h:"Cari peluang tiap pelanggan tidak memesan jus (komplemen), lalu kalikan.",
+    e:"P(pertama tidak) = 1 − 1/3 = 2/3 dan P(kedua tidak) = 1 − 1/4 = 3/4. P = 2/3 × 3/4 = 6/12 = 1/2."},
+   {q:"Koki memanggang 3 kue secara saling bebas. Setiap kue gagal dengan peluang 0,1. Berapa peluang ketiga kue berhasil?",
+    o:["0,271","0,729","0,810","0,900"],a:1,h:"Peluang satu kue berhasil adalah 1 − 0,1. Kalikan untuk tiga kue.",
+    e:"P(berhasil) = 0,9. Ketiganya berhasil: 0,9 × 0,9 × 0,9 = 0,729. (Angka 0,271 adalah peluang paling sedikit satu kue gagal.)"},
+   {q:"Pesanan sup dan salad saling bebas. Peluang memesan sup adalah 0,4 dan peluang memesan sup atau salad adalah 0,7. Berapa peluang pelanggan memesan salad?",
+    o:["0,3","0,5","0,6","0,75"],a:1,h:"Karena saling bebas, P(sup ∩ salad) = P(sup) × P(salad). Masukkan ke rumus gabungan, misalkan P(salad) = x.",
+    e:"0,7 = 0,4 + x − 0,4x = 0,4 + 0,6x, sehingga 0,6x = 0,3 dan x = 0,5. (Angka 0,3 muncul jika irisan diabaikan, padahal keduanya bisa dipesan bersamaan.)"}
+  ]},
+ {name:"Dapur Bersyarat",topic:"Peluang Bersyarat",icon:"☕",base:60,customer:"Pesta dinner besar. Hati-hati, ada syarat di tiap pesanan!",
+  tip:"Satu kejadian sudah diketahui terjadi. Pakai P(A|B) = P(A ∩ B) / P(B).",
+  dishes:["🥩 Steak","☕ Kopi Susu","🍰 Dessert","🥘 Rendang","🍮 Puding"],
+  qs:[
+   {q:"Dari 20 pelanggan, 12 memesan makanan dan 8 memesan makanan sekaligus kopi. Satu pelanggan dipilih acak dan diketahui sudah memesan makanan. Berapa peluang ia memesan kopi?",
+    o:["2/5","3/5","1/3","2/3"],a:3,h:"Syaratnya: pelanggan sudah memesan makanan. Jadi hanya lihat 12 pelanggan itu, berapa yang juga memesan kopi?",
+    e:"P(kopi | makanan) = P(makanan ∩ kopi) / P(makanan) = (8/20) / (12/20) = 8/12 = 2/3."},
+   {q:"Kotak berisi 6 kue cokelat dan 4 kue keju. Dua kue diambil berurutan tanpa pengembalian. Jika kue pertama cokelat, berapa peluang kue kedua juga cokelat?",
+    o:["3/5","5/9","1/2","2/3"],a:1,h:"Setelah satu kue cokelat diambil, berapa kue yang tersisa dan berapa yang cokelat?",
+    e:"Setelah kue cokelat diambil, tersisa 9 kue dengan 5 cokelat. P = 5/9."},
+   {q:"Dari 50 pelanggan: 30 pria dan 20 wanita. Pria yang memesan kopi ada 18 orang, wanita yang memesan kopi ada 8 orang. Satu pelanggan dipilih acak dan diketahui memesan kopi. Berapa peluang pelanggan itu pria?",
+    o:["9/25","3/5","9/13","13/25"],a:2,h:"Syaratnya: pelanggan memesan kopi. Hitung dulu semua pemesan kopi, lalu cari berapa yang pria.",
+    e:"Pemesan kopi = 18 + 8 = 26, dengan 18 pria. P(pria | kopi) = 18/26 = 9/13. (Angka 3/5 adalah P(kopi | pria), kebalikan yang ditanyakan.)"},
+   {q:"Peluang pelanggan memesan dessert adalah 0,4 dan peluang memesan dessert sekaligus kopi adalah 0,3. Jika seorang pelanggan sudah memesan dessert, berapa peluang ia memesan kopi?",
+    o:["0,12","0,30","0,70","0,75"],a:3,h:"Gunakan P(kopi | dessert) = P(kopi ∩ dessert) / P(dessert).",
+    e:"P(kopi | dessert) = 0,3 / 0,4 = 0,75."},
+   {q:"Restoran mendapat telur dari dua pemasok. Pemasok A memasok 60% telur dengan 2% rusak, pemasok B memasok 40% telur dengan 5% rusak. Satu telur diambil acak dan ternyata rusak. Berapa peluang telur itu berasal dari pemasok A?",
+    o:["3/5","3/8","5/8","1/50"],a:1,h:"Bayangkan 1000 telur. Hitung telur rusak dari A dan dari B, lalu bandingkan dengan seluruh telur rusak.",
+    e:"Dari 1000 telur: A = 600 butir, rusak 2% = 12. B = 400 butir, rusak 5% = 20. Total rusak = 32. P(A | rusak) = 12/32 = 3/8."}
+  ]}
+];
+var NQ=5,NL=LEVELS.length,TOTALQ=NQ*NL;
+
+/* ---------- Chef (SVG) ---------- */
+var CHEF='<svg class="chef" data-mood="idle" viewBox="0 0 130 150" role="img" aria-label="Koki">'+
+'<g class="chef-all">'+
+'<g class="arm"><path d="M90 116 Q112 112 114 88" stroke="#12323B" stroke-width="12" fill="none" stroke-linecap="round"/><path d="M90 116 Q112 112 114 88" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+'<line x1="114" y1="88" x2="118" y2="60" stroke="#8a5a2a" stroke-width="5" stroke-linecap="round"/><ellipse cx="119" cy="54" rx="8" ry="10" fill="#B9763A" stroke="#12323B" stroke-width="3"/></g>'+
+'<path d="M22 150 C22 106 36 94 60 94 C84 94 98 106 98 150 Z" fill="#fff" stroke="#12323B" stroke-width="3"/>'+
+'<path d="M46 96 L60 112 L74 96 Z" fill="#E5383B" stroke="#12323B" stroke-width="3" stroke-linejoin="round"/>'+
+'<circle cx="50" cy="126" r="3.5" fill="#E5383B"/><circle cx="50" cy="140" r="3.5" fill="#E5383B"/>'+
+'<circle cx="40" cy="30" r="14" fill="#fff" stroke="#12323B" stroke-width="3"/><circle cx="80" cy="30" r="14" fill="#fff" stroke="#12323B" stroke-width="3"/><circle cx="60" cy="22" r="17" fill="#fff" stroke="#12323B" stroke-width="3"/>'+
+'<circle cx="60" cy="68" r="30" fill="#FFD7B5" stroke="#12323B" stroke-width="3"/>'+
+'<rect x="31" y="38" width="58" height="14" rx="6" fill="#fff" stroke="#12323B" stroke-width="3"/>'+
+'<g class="e-idle"><circle cx="49" cy="68" r="3.6" fill="#12323B"/><circle cx="71" cy="68" r="3.6" fill="#12323B"/></g>'+
+'<g class="e-happy"><path d="M44 69 Q49 62 54 69" stroke="#12323B" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M66 69 Q71 62 76 69" stroke="#12323B" stroke-width="3" fill="none" stroke-linecap="round"/></g>'+
+'<circle cx="41" cy="78" r="5.5" fill="#FF8FA8" opacity=".85"/><circle cx="79" cy="78" r="5.5" fill="#FF8FA8" opacity=".85"/>'+
+'<path class="m-idle" d="M52 80 Q60 87 68 80" stroke="#12323B" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+'<path class="m-happy" d="M50 77 Q60 96 70 77 Z" fill="#C0392B" stroke="#12323B" stroke-width="3" stroke-linejoin="round"/>'+
+'<path class="m-sad" d="M52 87 Q60 78 68 87" stroke="#12323B" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+'</g></svg>';
+
+/* ---------- Util ---------- */
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function starsHTML(n,max){var s='<span class="stars" aria-label="'+n+' dari '+max+' bintang">';for(var i=0;i<max;i++)s+='<span class="st'+(i<n?' on':'')+'">★</span>';return s+'</span>';}
+
+$$('.chef-slot').forEach(function(el){el.innerHTML=CHEF;});
+var gameChef=$('#s-game .chef');
+
+/* ---------- Status ---------- */
+var R=newRun(), G=null, seenGoals=false;
+function newRun(){return {levels:[null,null,null,null],reflect:null};}
+
+/* ---------- Navigasi ---------- */
+var screens=$$('.app > .screen');
+function show(id){
+  screens.forEach(function(s){s.hidden=(s.id!=='s-'+id);});
+  window.scrollTo(0,0);
+}
+function stopTimer(){if(G&&G.timer){clearInterval(G.timer);G.timer=null;}}
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-go]');
+  if(!b)return;
+  var t=b.getAttribute('data-go');
+  stopTimer();
+  if(t==='levels')openLevels();
+  else if(t==='reflect')openReflect();
+  else if(t==='start'){if(seenGoals)openLevels();else{seenGoals=true;show('tujuan');}}
+  else show(t);
+});
+
+/* ---------- Materi ---------- */
+$$('.tab').forEach(function(tb){
+  tb.addEventListener('click',function(){
+    var k=tb.getAttribute('data-tab');
+    $$('.tab').forEach(function(x){x.setAttribute('aria-selected',x===tb?'true':'false');});
+    $$('#s-materi [role="tabpanel"]').forEach(function(p){p.hidden=(p.id!=='p-'+k);});
+  });
+});
+
+/* ---------- Pilih level ---------- */
+function totals(){
+  var t={score:0,coins:0,stars:0,rate:0,correct:0,done:0,fast:0};
+  R.levels.forEach(function(l){if(l){t.score+=l.score;t.coins+=l.coins;t.stars+=l.correct;t.rate+=l.rate;t.correct+=l.correct;t.done++;t.fast+=l.fast;}});
+  return t;
+}
+function openLevels(){
+  var T=totals(),box=$('#levels');
+  box.innerHTML='';
+  LEVELS.forEach(function(L,i){
+    var rec=R.levels[i],unlocked=(i===0)||!!R.levels[i-1];
+    var b=document.createElement('button');
+    b.className='lvl';b.type='button';b.disabled=!unlocked;
+    var meta=unlocked?(rec?('Skor '+rec.score+' · puas '+rec.correct+'/'+NQ):'Belum dimainkan'):'🔒 Selesaikan level '+i+' dulu';
+    b.innerHTML='<span class="ico" aria-hidden="true">'+L.icon+'</span>'+
+      '<span><h3>Level '+(i+1)+': '+esc(L.name)+'</h3><span class="meta muted">'+esc(L.topic)+'<br>'+meta+'</span></span>'+
+      '<span>'+(rec?starsHTML(rec.rate,3):'<span class="small" style="font-weight:800">'+(unlocked?'▶ Main':'')+'</span>')+'</span>';
+    if(unlocked)b.addEventListener('click',function(){openBrief(i);});
+    box.appendChild(b);
+  });
+  $('#lv-prog').style.width=(T.done/NL*100)+'%';
+  $('#lv-prog-t').textContent=T.done+'/'+NL;
+  $('#lv-coins').textContent=T.coins;$('#lv-stars').textContent=T.stars;$('#lv-score').textContent=T.score;
+  var rdy=(T.done>=NL);
+  $('#btn-to-reflect').disabled=!rdy;
+  $('#reflect-hint').hidden=rdy;
+  show('levels');
+}
+
+/* ---------- Briefing ---------- */
+function openBrief(i){
+  var L=LEVELS[i];
+  $('#br-ico').textContent=L.icon;
+  $('#br-title').textContent='Level '+(i+1)+': '+L.name;
+  $('#br-cust').textContent=L.customer;
+  $('#br-tip').innerHTML='<b>Resep singkat:</b> '+esc(L.tip);
+  $('#br-info').textContent=NQ+' pelanggan · soal makin sulit · kesabaran mulai '+L.base+' detik';
+  $('#br-start').onclick=function(){startLevel(i);};
+  show('brief');
+}
+
+/* ---------- Game ---------- */
+var CUST=['👩','👨','👧','👴','🧑'];
+function startLevel(i){
+  stopTimer();
+  var L=LEVELS[i];
+  G={li:i,qi:0,correct:0,score:0,coins:0,fast:0,hints:0,log:[],answered:false,timer:null,t0:0,limit:L.base,cpos:0,hint:false,state:[]};
+  for(var k=0;k<NQ;k++)G.state.push('wait');
+  $('#g-name').textContent=L.icon+' '+L.name;
+  $('#g-coins').textContent='🪙 0';$('#g-stars').textContent='⭐ 0';
+  $('#exit-box').hidden=true;
+  show('game');
+  renderQuestion();
+}
+function setMood(m,ms){
+  gameChef.setAttribute('data-mood',m);
+  if(m!=='idle')setTimeout(function(){gameChef.setAttribute('data-mood','idle');},ms||1600);
+}
+function renderDining(){
+  var h='';
+  for(var i=0;i<NQ;i++){
+    var st=G.state[i],face=CUST[i],cls='seat',dish='',tag='';
+    if(i===G.qi&&st==='wait'){cls+=' now';tag='Pesan';}
+    else if(st==='ok'){cls+=' done';face='😋';dish=LEVELS[G.li].dishes[i].split(' ')[0];}
+    else if(st==='bad'){cls+=' gone';face='😠';tag='Pergi';}
+    else cls+=' wait';
+    h+='<div class="'+cls+'" data-seat="'+i+'"><span class="tag">'+tag+'</span><span class="cust" aria-hidden="true">'+face+'</span><div class="tbl">'+(dish?'<span class="dish pop">'+dish+'</span>':'')+'</div></div>';
+  }
+  $('#dining').innerHTML=h;
+}
+function seatEl(i){return $('#dining .seat[data-seat="'+i+'"]');}
+function burstAt(i,emoji){
+  var s=seatEl(i);if(!s)return;
+  var rr=$('#resto').getBoundingClientRect(),sr=s.getBoundingClientRect();
+  for(var n=0;n<3;n++){
+    var b=document.createElement('span');
+    b.className='burst';b.textContent=emoji;b.setAttribute('aria-hidden','true');
+    b.style.left=(sr.left-rr.left+sr.width/2-12+(n-1)*14)+'px';
+    b.style.top=(sr.top-rr.top+8)+'px';
+    b.style.animationDelay=(n*0.12)+'s';
+    $('#resto').appendChild(b);
+    (function(x){setTimeout(function(){if(x.parentNode)x.parentNode.removeChild(x);},1500);})(b);
+  }
+}
+function flyDish(i,emoji,done){
+  var s=seatEl(i),r=$('#resto');
+  if(!s||!r.animate){done();return;}
+  var rr=r.getBoundingClientRect(),sr=s.getBoundingClientRect();
+  var f=document.createElement('span');
+  f.className='pass';f.textContent=emoji;f.setAttribute('aria-hidden','true');
+  r.appendChild(f);
+  var x0=rr.width*0.25,y0=40,x1=sr.left-rr.left+sr.width/2-16,y1=sr.top-rr.top+34;
+  var a=f.animate([{transform:'translate('+x0+'px,'+y0+'px) scale(.6)'},{transform:'translate('+((x0+x1)/2)+'px,'+(y0-14)+'px) scale(1.2)',offset:.5},{transform:'translate('+x1+'px,'+y1+'px) scale(1)'}],{duration:550,easing:'ease-in'});
+  a.onfinish=function(){if(f.parentNode)f.parentNode.removeChild(f);done();};
+}
+
+function renderQuestion(){
+  var L=LEVELS[G.li],q=L.qs[G.qi];
+  G.answered=false;G.hint=false;
+  G.limit=L.base+G.qi*5;
+  G.order=shuffle([0,1,2,3]);
+  G.cpos=G.order.indexOf(q.a);
+  $('#g-order').textContent='PESANAN #'+(G.qi+1);
+  $('#g-dish').textContent=L.dishes[G.qi];
+  $('#g-q').textContent=q.q;
+  $('#g-qlabel').textContent='Pelanggan '+(G.qi+1)+'/'+NQ;
+  var pct=Math.round(G.qi/NQ*100);
+  $('#g-prog').style.width=pct+'%';$('#g-pct').textContent=pct+'%';
+  $('#g-pbar').setAttribute('aria-valuenow',G.qi);
+  var h='';
+  G.order.forEach(function(oi,pos){
+    h+='<button class="opt" type="button" data-pos="'+pos+'"><span class="let">'+'ABCD'.charAt(pos)+'</span><span class="txt">'+esc(q.o[oi])+'</span></button>';
+  });
+  $('#opts').innerHTML=h;
+  $('#fb').hidden=true;$('#hintbox').hidden=true;
+  $('#btn-hint').hidden=false;$('#btn-hint').disabled=false;
+  renderDining();
+  startTimer();
+}
+
+function startTimer(){stopTimer();G.t0=performance.now();G.timer=setInterval(tick,100);tick();}
+function leftTime(){return Math.max(0,G.limit-(performance.now()-G.t0)/1000);}
+function tick(){
+  var left=leftTime();
+  $('#g-time').style.width=(left/G.limit*100)+'%';
+  $('#g-sec').textContent=Math.ceil(left);
+  $('#g-tbar').classList.toggle('low',left<=10);
+  if(left<=0){stopTimer();if(!G.answered)finishQuestion(-1);}
+}
+
+$('#btn-hint').addEventListener('click',function(){
+  if(G.answered||G.hint)return;
+  G.hint=true;G.hints++;
+  var q=LEVELS[G.li].qs[G.qi];
+  $('#hintbox').innerHTML='<b>💡 Petunjuk:</b> '+esc(q.h)+'<br><span class="small muted">Memakai petunjuk mengurangi 5 koin dari pesanan ini.</span>';
+  $('#hintbox').hidden=false;
+  this.disabled=true;
+});
+
+$('#opts').addEventListener('click',function(e){
+  var b=e.target.closest('.opt');
+  if(!b||G.answered)return;
+  finishQuestion(parseInt(b.getAttribute('data-pos'),10));
+});
+
+function bump(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+
+function finishQuestion(pos){
+  if(G.answered)return;
+  G.answered=true;
+  var left=leftTime();
+  stopTimer();
+  var L=LEVELS[G.li],q=L.qs[G.qi],idx=G.qi;
+  var timeout=(pos<0),ok=(pos===G.cpos);
+  $$('#opts .opt').forEach(function(b,i){
+    b.disabled=true;
+    if(i===G.cpos)b.classList.add('correct');
+    else if(i===pos)b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+  $('#btn-hint').hidden=true;
+  var fb=$('#fb');
+  fb.className='fb '+(ok?'ok':'bad');
+  if(ok){
+    var elapsed=G.limit-left;
+    var pts=100+Math.round(left*2)-(G.hint?20:0);
+    var coins=Math.max(5,10+Math.floor(left/5)-(G.hint?5:0));
+    G.correct++;G.score+=pts;G.coins+=coins;G.log.push(true);G.state[idx]='ok';
+    if(elapsed<10&&!G.hint)G.fast++;
+    $('#fb-title').textContent='Pelanggan puas! +'+coins+' 🪙 +1 ⭐';
+    $('#fb-text').textContent=q.e;
+    $('#g-coins').textContent='🪙 '+G.coins;$('#g-stars').textContent='⭐ '+G.correct;
+    bump($('#g-coins'));bump($('#g-stars'));
+    setMood('happy',1500);
+    flyDish(idx,L.dishes[idx].split(' ')[0],function(){renderDining();burstAt(idx,'🪙');});
+  }else{
+    G.log.push(false);G.state[idx]='bad';
+    $('#fb-title').textContent=timeout?'Waktu habis, pelanggan pergi ⏰':'Pesanan belum tepat 😅';
+    $('#fb-text').innerHTML='Jawaban yang benar: <b>'+'ABCD'.charAt(G.cpos)+'. '+esc(q.o[q.a])+'</b>.<br>'+esc(q.e);
+    renderDining();burstAt(idx,'💨');setMood('sad',1600);
+  }
+  $('#fb-next').textContent=(G.qi===NQ-1)?'Tutup Restoran 🏁':'Pelanggan berikutnya ▶';
+  fb.hidden=false;
+  var pct=Math.round((G.qi+1)/NQ*100);
+  $('#g-prog').style.width=pct+'%';$('#g-pct').textContent=pct+'%';
+  $('#g-pbar').setAttribute('aria-valuenow',G.qi+1);
+  fb.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('#fb-next').addEventListener('click',function(){
+  if(G.qi<NQ-1){G.qi++;renderQuestion();}else endLevel();
+});
+$('#btn-exit').addEventListener('click',function(){$('#exit-box').hidden=false;});
+$('#exit-no').addEventListener('click',function(){$('#exit-box').hidden=true;});
+$('#exit-yes').addEventListener('click',function(){stopTimer();openLevels();});
+
+/* ---------- Hasil level ---------- */
+function rateFor(c){return c>=4?3:c>=3?2:c>=1?1:0;}
+function endLevel(){
+  stopTimer();
+  var i=G.li,L=LEVELS[i];
+  var rec={correct:G.correct,score:G.score,coins:G.coins,rate:rateFor(G.correct),fast:G.fast,log:G.log.slice()};
+  var prev=R.levels[i];
+  if(!prev||rec.correct>prev.correct||(rec.correct===prev.correct&&rec.score>prev.score))R.levels[i]=rec;
+  $('#lr-ico').textContent=L.icon;
+  $('#lr-title').textContent=rec.correct>=3?'Restoran sukses!':'Restoran masih sepi';
+  $('#lr-stars').innerHTML=starsHTML(rec.rate,3);
+  $('#lr-msg').textContent=rec.rate===3?'Luar biasa, '+L.name+' sempurna!':rec.rate===2?'Bagus! Sedikit lagi menuju tiga bintang.':'Ayo coba lagi. Baca materinya dulu supaya lebih mantap.';
+  $('#lr-correct').textContent=rec.correct+'/'+NQ;
+  $('#lr-coins').textContent=rec.coins;
+  $('#lr-score').textContent=rec.score;
+  $('#lr-log').innerHTML=rec.log.map(function(v,k){return '<span class="'+(v?'y':'n')+'" aria-label="Pelanggan '+(k+1)+(v?' puas':' kecewa')+'">'+(v?'✓':'✗')+'</span>';}).join('');
+  $('#lr-retry').onclick=function(){openBrief(i);};
+  var nx=$('#lr-next');
+  if(i<NL-1){nx.textContent='Level '+(i+2)+' ▶';nx.onclick=function(){openBrief(i+1);};}
+  else{nx.textContent='📝 Isi Refleksi';nx.onclick=function(){openReflect();};}
+  show('lvres');
+}
+
+/* ---------- Refleksi ---------- */
+function openReflect(){
+  var T=totals(),done=(T.done>=NL);
+  $('#rf-locked').hidden=done;$('#rf-open').hidden=!done;
+  $('#rf-done').textContent=T.done;$('#rf-err').hidden=true;
+  show('reflect');
+}
+$('#rf-form').addEventListener('submit',function(e){
+  e.preventDefault();
+  var ids=['rf1','rf2','rf3','rf4','rf5'],ans=[],empty=null;
+  ids.forEach(function(id){var v=$('#'+id).value.trim();ans.push(v);if(!v&&!empty)empty=id;});
+  if(empty){$('#rf-err').hidden=false;$('#'+empty).focus();return;}
+  $('#rf-err').hidden=true;
+  R.reflect=ans;
+  openFinal();
+});
+
+/* ---------- Hasil akhir ---------- */
+function rankFor(p){return p>=0.9?'Master Chef 👑':p>=0.7?'Head Chef':p>=0.5?'Sous Chef':p>=0.3?'Koki Junior':'Koki Magang';}
+function motivation(p){
+  if(p>=0.9)return 'Luar biasa! Kamu menguasai peluang dengan sangat baik. Terus asah dengan soal yang lebih menantang.';
+  if(p>=0.7)return 'Kerja bagus! Pemahamanmu sudah kuat. Ulangi level yang masih salah supaya sempurna.';
+  if(p>=0.5)return 'Sudah di jalur yang benar! Baca ulang materi pada bagian yang masih keliru, lalu coba lagi.';
+  return 'Jangan menyerah! Setiap kesalahan adalah bahan belajar. Baca materi dan main lagi, kamu pasti bisa.';
+}
+function openFinal(){
+  var T=totals(),p=T.correct/TOTALQ;
+  $('#fn-rank').textContent=rankFor(p);
+  $('#fn-stars').innerHTML=starsHTML(Math.round(T.rate/NL),3);
+  $('#fn-msg').textContent=motivation(p);
+  $('#fn-score').textContent=T.score;$('#fn-coins').textContent=T.coins;
+  $('#fn-starn').textContent=T.stars+'/'+TOTALQ;
+  $('#fn-correct').textContent=T.correct+'/'+TOTALQ;
+  $('#fn-levels').innerHTML=LEVELS.map(function(L,i){
+    var r=R.levels[i];
+    return '<div class="lvbar"><span>'+esc(L.name.replace('Dapur ',''))+'</span><div class="bar"><i style="width:'+(r.correct/NQ*100)+'%"></i></div><b>'+r.correct+'/'+NQ+'</b></div>';
+  }).join('');
+  var bs=[
+    {i:'🥧',n:'Ahli Saling Lepas',d:'Minimal 2 bintang di Level 1',on:R.levels[0].rate>=2},
+    {i:'🌶️',n:'Ahli Irisan',d:'Minimal 2 bintang di Level 2',on:R.levels[1].rate>=2},
+    {i:'🎲',n:'Ahli Saling Bebas',d:'Minimal 2 bintang di Level 3',on:R.levels[2].rate>=2},
+    {i:'☕',n:'Ahli Bersyarat',d:'Minimal 2 bintang di Level 4',on:R.levels[3].rate>=2},
+    {i:'⚡',n:'Tangan Kilat',d:'Benar kurang dari 10 detik tanpa petunjuk, 3 kali',on:T.fast>=3},
+    {i:'🏆',n:'Restoran Bintang Lima',d:'Benar semua '+TOTALQ+' soal',on:T.correct===TOTALQ}
+  ];
+  $('#fn-badges').innerHTML=bs.map(function(b){
+    return '<div class="badge'+(b.on?'':' off')+'"><span class="bi" aria-hidden="true">'+b.i+'</span><div><b>'+esc(b.n)+'</b><span>'+esc(b.d)+(b.on?' · Diraih!':' · Belum diraih')+'</span></div></div>';
+  }).join('');
+  var qs=['Beda saling lepas dan tidak saling lepas','Mengapa saling bebas tidak saling memengaruhi','Kapan memakai peluang bersyarat','Materi paling mudah dan paling sulit','Manfaat mempelajari peluang'];
+  var h='',f=R.reflect;
+  if(f)for(var k=0;k<qs.length;k++)h+='<p style="margin-bottom:.7rem"><b>'+(k+1)+'. '+esc(qs[k])+'</b><br>'+esc(f[k]).replace(/\n/g,'<br>')+'</p>';
+  $('#fn-ref').innerHTML=h;
+  show('final');
+}
+$('#fn-again').addEventListener('click',function(){
+  R=newRun();
+  $$('#rf-form textarea').forEach(function(t){t.value='';});
+  openLevels();
+});
+
+show('menu');
+})();
+</script>
+
+</body></html>
